@@ -207,7 +207,33 @@
                     @csrf
                     <div class="p-6 overflow-y-auto flex-1">
                         <h3 class="text-xl font-bold text-gray-900 mb-2">Import Soal dari File PDF</h3>
-                        <p class="text-sm text-gray-500 mb-6">Upload file PDF berisi soal-soal yang sudah Anda miliki. Sistem akan mengekstrak teksnya.</p>
+                        <p class="text-sm text-gray-500 mb-4">Upload file PDF berisi soal-soal yang sudah Anda miliki. Sistem akan mengekstrak teksnya.</p>
+                        
+                        <div class="bg-blue-50 p-4 rounded-xl mb-6 border border-blue-100">
+                            <h4 class="font-bold text-blue-800 mb-2 text-sm flex items-center">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Panduan Format PDF
+                            </h4>
+                            <div class="text-xs text-blue-700 space-y-2">
+                                <p>Pastikan teks dalam PDF Anda mengikuti format berikut untuk setiap soal:</p>
+                                <div class="bg-white p-3 rounded-lg border border-blue-200 font-mono text-gray-700">
+                                    Soal:<br>
+                                    Apa ibukota Indonesia?<br>
+                                    A. Jakarta<br>
+                                    B. Bandung<br>
+                                    C. Surabaya<br>
+                                    D. Medan<br>
+                                    Jawaban: A<br>
+                                    Poin: 10
+                                </div>
+                                <ul class="list-disc pl-4 space-y-1 mt-2">
+                                    <li>Awali setiap pertanyaan dengan kata <strong>Soal:</strong></li>
+                                    <li>Pilihan ganda diawali huruf A-D diikuti titik atau titik dua (A. atau A:)</li>
+                                    <li>Wajib mencantumkan <strong>Jawaban: [A/B/C/D]</strong></li>
+                                    <li><strong>Poin: [angka]</strong> bersifat opsional (default: 10)</li>
+                                </ul>
+                            </div>
+                        </div>
                         
                         <div class="mb-6">
                             <label class="block text-sm font-medium text-gray-700 mb-2">File PDF</label>

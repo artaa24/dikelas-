@@ -116,10 +116,14 @@ class QuizController extends Controller
             $pdf    = $parser->parseFile($file->getRealPath());
             $text = $pdf->getText();
             
+            \Illuminate\Support\Facades\Log::info("=== RAW PDF TEXT ===");
+            \Illuminate\Support\Facades\Log::info($text);
+            \Illuminate\Support\Facades\Log::info("====================");
+            
             // Bersihkan teks: normalisasi enter
             $text = str_replace(["\r\n", "\r"], "\n", $text);
             
-            $blocks = explode('Soal:', $text);
+            $blocks = preg_split('/soal\s*:/i', $text);
             array_shift($blocks); // Hapus bagian sebelum 'Soal:' pertama
 
             DB::beginTransaction();
@@ -130,22 +134,36 @@ class QuizController extends Controller
                 if (empty($block)) continue;
                 
                 $lines = explode("\n", $block);
-                $questionContent = trim($lines[0]); // Baris pertama setelah 'Soal:' adalah pertanyaan
+                
+                $questionContent = '';
                 $points = 10;
                 $options = [];
                 $answer = '';
                 
-                for ($i = 1; $i < count($lines); $i++) {
-                    $line = trim($lines[$i]);
+                $currentSection = 'question';
+                $currentOption = null;
+
+                foreach ($lines as $line) {
+                    $line = trim($line);
                     if (empty($line)) continue;
                     
-                    if (stripos($line, 'Poin:') === 0) {
-                        $points = (int) trim(substr($line, 5));
-                    } elseif (preg_match('/^([A-D])\s*[:\.]\s*(.+)/i', $line, $matches)) {
+                    if (preg_match('/^poin\s*:\s*(\d+)/i', $line, $matches)) {
+                        $points = (int) $matches[1];
+                        $currentSection = 'other';
+                    } elseif (preg_match('/^jawaban\s*:\s*([A-D])/i', $line, $matches)) {
+                        $answer = strtoupper($matches[1]);
+                        $currentSection = 'other';
+                    } elseif (preg_match('/^([A-D])\s*[:\.)]\s*(.+)/i', $line, $matches)) {
                         $label = strtoupper($matches[1]);
                         $options[$label] = trim($matches[2]);
-                    } elseif (stripos($line, 'Jawaban:') === 0) {
-                        $answer = strtoupper(trim(substr($line, 8)));
+                        $currentOption = $label;
+                        $currentSection = 'option';
+                    } else {
+                        if ($currentSection === 'question') {
+                            $questionContent .= ($questionContent === '' ? '' : "\n") . $line;
+                        } elseif ($currentSection === 'option' && $currentOption !== null) {
+                            $options[$currentOption] .= "\n" . $line;
+                        }
                     }
                 }
                 
