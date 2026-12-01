@@ -10,7 +10,7 @@
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="bg-[#F8FAFC] flex h-screen overflow-hidden text-gray-800">
+<body class="bg-slate-50 flex h-screen overflow-hidden text-slate-800">
 
     <!-- Left Sidebar -->
     @include('components.sidebar-guru', ['active' => 'dashboard'])
@@ -19,7 +19,7 @@
     <main class="flex-1 flex flex-col h-full overflow-hidden">
         
         <!-- Header -->
-        <header class="h-20 bg-[#F8FAFC] flex items-center justify-between px-8 flex-shrink-0">
+        <header class="h-16 bg-slate-50 flex items-center justify-between px-8 flex-shrink-0">
             <!-- Search -->
             <form action="{{ route('search') }}" method="GET" class="flex-1 max-w-2xl">
                 <div class="relative">
@@ -51,7 +51,7 @@
             <!-- Left Side (Main Dashboard Content) -->
             <div class="flex-1 min-w-0">
                 <!-- Welcome Banner -->
-                <div class="bg-gradient-to-r from-[#0A4B7D] to-[#007cc3] rounded-[2rem] p-10 text-white mb-8 shadow-xl shadow-blue-900/10 relative overflow-hidden">
+                <div class="bg-sky-800 rounded-2xl p-8 md:p-9 text-white mb-8 shadow-sm relative overflow-hidden">
                     <div class="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 bg-white opacity-5 rounded-full"></div>
                     <div class="absolute bottom-0 left-10 -mb-16 w-32 h-32 bg-white opacity-10 rounded-full"></div>
                     
@@ -68,7 +68,7 @@
 
                 <!-- Stats Cards -->
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-10">
-                    <div class="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center">
+                    <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 flex flex-col items-center justify-center text-center">
                         <div class="w-12 h-12 rounded-full bg-[#E5F9FC] text-[#02B1CC] flex items-center justify-center mb-4">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                         </div>
@@ -76,7 +76,7 @@
                         <h3 class="text-3xl font-bold text-gray-900">{{ $totalClasses ?? 4 }}</h3>
                     </div>
                     
-                    <div class="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center">
+                    <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 flex flex-col items-center justify-center text-center">
                         <div class="w-12 h-12 rounded-full bg-[#E8F1FC] text-[#3B82F6] flex items-center justify-center mb-4">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                         </div>
@@ -84,7 +84,7 @@
                         <h3 class="text-3xl font-bold text-gray-900">{{ $totalStudents ?? 120 }}</h3>
                     </div>
 
-                    <div class="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center">
+                    <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 flex flex-col items-center justify-center text-center">
                         <div class="w-12 h-12 rounded-full bg-[#EBF8F2] text-[#10B981] flex items-center justify-center mb-4">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
                         </div>
@@ -92,7 +92,7 @@
                         <h3 class="text-3xl font-bold text-gray-900">{{ $totalMaterials ?? 32 }}</h3>
                     </div>
 
-                    <div class="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center relative overflow-hidden">
+                    <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 flex flex-col items-center justify-center text-center relative overflow-hidden">
                         <div class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full mt-6 mr-6"></div>
                         <div class="w-12 h-12 rounded-full bg-[#FEF2F2] text-[#EF4444] flex items-center justify-center mb-4">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>

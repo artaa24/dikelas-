@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\EssayController;
 
 Route::get('/', function () {
     return view('auth.login');
@@ -86,6 +88,24 @@ Route::middleware('auth')->group(function () {
     Route::post('/assignments/{id}/submit', [\App\Http\Controllers\AssignmentController::class, 'submit'])->name('assignments.submit');
     Route::post('/submissions/{id}/grade', [\App\Http\Controllers\AssignmentController::class, 'grade'])->name('submissions.grade');
     Route::get('/submissions/{id}/download', [\App\Http\Controllers\AssignmentController::class, 'download'])->name('submissions.download');
+
+    // Attendance (Presensi) Routes
+    Route::post('/classrooms/{classroomId}/attendance', [AttendanceController::class, 'store'])->name('classrooms.attendance.store');
+    Route::post('/attendance/logbooks/{logbookId}/update', [AttendanceController::class, 'updateAttendance'])->name('attendance.update');
+    Route::delete('/attendance/logbooks/{id}', [AttendanceController::class, 'destroy'])->name('attendance.destroy');
+    Route::get('/classrooms/{classroomId}/attendance/export/pdf', [AttendanceController::class, 'exportPdf'])->name('classrooms.attendance.export.pdf');
+    Route::get('/classrooms/{classroomId}/attendance/export/excel', [AttendanceController::class, 'exportExcel'])->name('classrooms.attendance.export.excel');
+
+    // Essay Assignment Routes
+    Route::post('/classrooms/{classroomId}/essays', [EssayController::class, 'store'])->name('classrooms.essays.store');
+    Route::get('/essays/{id}', [EssayController::class, 'show'])->name('essay.show');
+    Route::post('/essays/{essayId}/questions', [EssayController::class, 'addQuestion'])->name('essay.questions.add');
+    Route::delete('/essay-questions/{questionId}', [EssayController::class, 'deleteQuestion'])->name('essay.questions.delete');
+    Route::post('/essay-questions/{questionId}/answer', [EssayController::class, 'saveAnswer'])->name('essay.answer.save');
+    Route::post('/essays/{essayId}/submit', [EssayController::class, 'submit'])->name('essay.submit');
+    Route::get('/essays/{essayId}/grade/{studentId}', [EssayController::class, 'gradeView'])->name('essay.grade.view');
+    Route::post('/essays/{essayId}/grade/{studentId}', [EssayController::class, 'grade'])->name('essay.grade');
+    Route::delete('/essays/{id}', [EssayController::class, 'destroy'])->name('essay.destroy');
     
     // Quiz Routes
     Route::post('/classrooms/{id}/quizzes', [\App\Http\Controllers\QuizController::class, 'store'])->name('classrooms.quizzes.store');

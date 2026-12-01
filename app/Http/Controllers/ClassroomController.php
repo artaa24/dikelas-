@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Classroom;
 use App\Models\Material;
+use App\Models\AttendanceLogbook;
+use App\Models\EssayAssignment;
 use App\Http\Controllers\Traits\AuthorizesClassroomAccess;
 use App\Http\Requests\StoreMaterialRequest;
 use Illuminate\Http\Request;
@@ -27,7 +29,22 @@ class ClassroomController extends Controller
         $assignments = \App\Models\Assignment::where('classroom_id', $id)->orderBy('deadline_at', 'asc')->get();
         $quizzes = \App\Models\Quiz::where('classroom_id', $id)->orderBy('created_at', 'desc')->get();
 
-        return view('auth.class-detail', compact('classroom', 'materials', 'assignments', 'quizzes'));
+        // Presensi
+        $logbooks = AttendanceLogbook::where('classroom_id', $id)
+            ->with(['attendances.student'])
+            ->orderBy('meeting_at', 'desc')
+            ->get();
+
+        // Tugas Esai
+        $essayAssignments = EssayAssignment::where('classroom_id', $id)
+            ->with(['submissions'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('auth.class-detail', compact(
+            'classroom', 'materials', 'assignments', 'quizzes',
+            'logbooks', 'essayAssignments'
+        ));
     }
 
     /**

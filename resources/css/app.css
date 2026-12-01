@@ -7,3 +7,13 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+@layer base {
+    body {
+        @apply antialiased text-slate-800;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-sky-700;
+    }
+}

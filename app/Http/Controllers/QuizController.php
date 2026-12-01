@@ -204,37 +204,18 @@ class QuizController extends Controller
     }
 
     /**
-     * Export soal kuis ke JSON (untuk backup/sharing).
+     * Export soal kuis ke PDF.
      */
     public function exportQuestions($quizId)
     {
-        $quiz = Quiz::with('questions.options')->findOrFail($quizId);
+        $quiz = Quiz::with(['questions.options', 'classroom'])->findOrFail($quizId);
         $this->ensureClassroomOwner($quiz->classroom);
 
-        $exportData = [];
-        foreach ($quiz->questions as $question) {
-            $options = [];
-            $answer = '';
-            foreach ($question->options as $option) {
-                $options[$option->label] = $option->content;
-                if ($option->is_correct) {
-                    $answer = $option->label;
-                }
-            }
-
-            $exportData[] = [
-                'question' => $question->content,
-                'points' => $question->points,
-                'options' => $options,
-                'answer' => $answer,
-            ];
-        }
-
-        $fileName = 'quiz_' . \Illuminate\Support\Str::slug($quiz->title) . '_export.json';
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.quiz-export', compact('quiz'));
         
-        return response()->json($exportData)
-            ->header('Content-Disposition', 'attachment; filename="' . $fileName . '"')
-            ->header('Content-Type', 'application/json');
+        $fileName = 'quiz_' . \Illuminate\Support\Str::slug($quiz->title) . '_export.pdf';
+        
+        return $pdf->download($fileName);
     }
 
     /**

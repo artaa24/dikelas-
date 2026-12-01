@@ -100,4 +100,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(Classroom::class, 'teacher_id');
     }
+
+    /**
+     * Get the user's attendances.
+     */
+    public function attendances()
+    {
+        return $this->hasMany(Attendance::class, 'student_id');
+    }
 }

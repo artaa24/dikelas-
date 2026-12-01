@@ -115,11 +115,15 @@
                 @endif
                 
                 <!-- Navigation Tabs -->
-                <div class="flex border-b border-gray-200 mb-8 space-x-8" id="classTabs">
-                    <button onclick="switchTab('materi')" id="btn-materi" class="pb-4 font-bold text-[#007cc3] border-b-2 border-[#007cc3]">Modul Materi</button>
-                    <button onclick="switchTab('tugas')" id="btn-tugas" class="pb-4 font-medium text-gray-500 hover:text-gray-700 transition">Tugas & Kuis</button>
-                    <a href="{{ route('classrooms.discussions.index', $classroom->id) }}" class="pb-4 font-medium text-gray-500 hover:text-gray-700 transition">Forum Diskusi</a>
-                    <a href="{{ route('classrooms.grades.index', $classroom->id) }}" class="pb-4 font-medium text-gray-500 hover:text-gray-700 transition">Rekap Nilai</a>
+                <div class="flex border-b border-gray-200 mb-8 gap-1 overflow-x-auto hide-scrollbar" id="classTabs">
+                    <button onclick="switchTab('materi')" id="btn-materi" class="pb-4 px-2 font-bold text-[#007cc3] border-b-2 border-[#007cc3] whitespace-nowrap">Modul Materi</button>
+                    @if(auth()->user()->role->name === 'teacher' && $classroom->teacher_id == auth()->id())
+                    <button onclick="switchTab('presensi')" id="btn-presensi" class="pb-4 px-2 font-medium text-gray-500 hover:text-gray-700 transition whitespace-nowrap">Presensi</button>
+                    @endif
+                    <button onclick="switchTab('tugas')" id="btn-tugas" class="pb-4 px-2 font-medium text-gray-500 hover:text-gray-700 transition whitespace-nowrap">Tugas & Kuis</button>
+                    <button onclick="switchTab('esai')" id="btn-esai" class="pb-4 px-2 font-medium text-gray-500 hover:text-gray-700 transition whitespace-nowrap">Tugas Esai</button>
+                    <a href="{{ route('classrooms.discussions.index', $classroom->id) }}" class="pb-4 px-2 font-medium text-gray-500 hover:text-gray-700 transition whitespace-nowrap">Forum Diskusi</a>
+                    <a href="{{ route('classrooms.grades.index', $classroom->id) }}" class="pb-4 px-2 font-medium text-gray-500 hover:text-gray-700 transition whitespace-nowrap">Rekap Nilai</a>
                 </div>
 
                 <div class="space-y-6" id="tab-materi">
@@ -165,6 +169,169 @@
                         </div>
                     </div>
                 </div>
+
+                {{-- ============================================ --}}
+                {{-- TAB PRESENSI (Guru Only) --}}
+                {{-- ============================================ --}}
+                @if(auth()->user()->role->name === 'teacher' && $classroom->teacher_id == auth()->id())
+                <div class="space-y-8 hidden" id="tab-presensi">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xl font-bold text-gray-900">Presensi & Logbook</h3>
+                        <div class="flex items-center gap-2">
+                            <a href="{{ route('classrooms.attendance.export.pdf', $classroom->id) }}" target="_blank" class="bg-red-50 text-red-600 font-bold py-2 px-4 rounded-xl shadow-sm hover:bg-red-100 transition flex items-center text-sm">
+                                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                Export PDF
+                            </a>
+                            <a href="{{ route('classrooms.attendance.export.excel', $classroom->id) }}" class="bg-green-50 text-green-600 font-bold py-2 px-4 rounded-xl shadow-sm hover:bg-green-100 transition flex items-center text-sm">
+                                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                Export Excel
+                            </a>
+                            <button onclick="document.getElementById('addLogbookModal').classList.remove('hidden')" class="bg-[#007cc3] text-white font-bold py-2 px-4 rounded-xl shadow-sm hover:bg-blue-700 transition flex items-center text-sm">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                                Tambah Pertemuan
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- Banner Rekap Honor Guru --}}
+                    @php
+                        $totalHonorHours = $logbooks->sum(fn($l) => $l->duration_hours);
+                    @endphp
+                    <div class="p-4 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl flex items-center justify-between shadow-sm mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                                ⏱️
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-emerald-950 text-sm">Rekap Jam Mengajar & Honorarium Guru</h4>
+                                <p class="text-xs text-emerald-700">Total durasi mengajar terakumulasi otomatis dari jam masuk & jam keluar logbook</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block">Total Mengajar</span>
+                            <span class="text-xl font-black text-emerald-700">{{ $totalHonorHours }} Jam</span>
+                        </div>
+                    </div>
+
+                    @forelse($logbooks as $logbook)
+                    @php
+                        $students = $classroom->students;
+                        $attendanceMap = $logbook->attendances->keyBy('student_id');
+                        $totalStudents = $students->count();
+                        $hadirCount = $logbook->attendances->where('status','hadir')->count();
+                        $ijinCount  = $logbook->attendances->where('status','ijin')->count();
+                        $sakitCount = $logbook->attendances->where('status','sakit')->count();
+                        $alpaCount  = $logbook->attendances->where('status','alpa')->count();
+                    @endphp
+                    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                        {{-- Logbook Header --}}
+                        <div class="px-6 py-5 bg-gradient-to-r from-blue-50 to-cyan-50 border-b border-gray-100 flex justify-between items-start">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h4 class="font-bold text-gray-900 text-base">{{ $logbook->meeting_title }}</h4>
+                                    <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-0.5 rounded-full border border-emerald-200">
+                                        ⏱️ {{ $logbook->start_time ?? '08:00' }} - {{ $logbook->end_time ?? '10:00' }} ({{ $logbook->duration_hours }} Jam)
+                                    </span>
+                                </div>
+                                <p class="text-sm text-gray-500 mt-1">
+                                    <svg class="w-4 h-4 inline mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    {{ \Carbon\Carbon::parse($logbook->meeting_at)->isoFormat('dddd, D MMMM YYYY') }}
+                                </p>
+                                @if($logbook->material)
+                                <p class="text-sm text-[#007cc3] font-medium mt-1">📚 {{ $logbook->material }}</p>
+                                @endif
+                            </div>
+                            <div class="flex gap-2">
+                                <div class="flex gap-3 text-xs font-semibold">
+                                    <span class="bg-green-100 text-green-700 px-2 py-1 rounded-lg">Hadir: {{ $hadirCount }}</span>
+                                    <span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-lg">Ijin: {{ $ijinCount }}</span>
+                                    <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded-lg">Sakit: {{ $sakitCount }}</span>
+                                    <span class="bg-red-100 text-red-700 px-2 py-1 rounded-lg">Alpa: {{ $alpaCount }}</span>
+                                </div>
+                                <form action="{{ route('attendance.destroy', $logbook->id) }}" method="POST" onsubmit="return confirm('Hapus pertemuan ini?')">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="text-gray-400 hover:text-red-500 transition p-1" title="Hapus">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        {{-- Tabel Presensi Siswa --}}
+                        <form action="{{ route('attendance.update', $logbook->id) }}" method="POST">
+                            @csrf
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm">
+                                    <thead class="bg-gray-50 text-gray-500 uppercase text-xs tracking-wide">
+                                        <tr>
+                                            <th class="px-5 py-4 text-left font-semibold">No</th>
+                                            <th class="px-5 py-4 text-left font-semibold">Nama Siswa</th>
+                                            <th class="px-5 py-4 text-center font-semibold">Hadir</th>
+                                            <th class="px-5 py-4 text-center font-semibold">Ijin</th>
+                                            <th class="px-5 py-4 text-center font-semibold">Sakit</th>
+                                            <th class="px-5 py-4 text-center font-semibold">Alpa</th>
+                                            <th class="px-5 py-4 text-center font-semibold">% Kehadiran</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-50">
+                                        @forelse($students as $i => $student)
+                                        @php
+                                            $att = $attendanceMap->get($student->id);
+                                            $currentStatus = $att ? $att->status : 'alpa';
+                                            // Hitung kehadiran global siswa ini di kelas
+                                            $totalPertemuan = $logbooks->count();
+                                            $totalHadir = 0;
+                                            foreach($logbooks as $lb) {
+                                                $a = $lb->attendances->firstWhere('student_id', $student->id);
+                                                if($a && $a->status === 'hadir') $totalHadir++;
+                                            }
+                                            $pct = $totalPertemuan > 0 ? round(($totalHadir / $totalPertemuan) * 100) : 0;
+                                        @endphp
+                                        <tr class="hover:bg-gray-50/80 transition border-b border-gray-100 last:border-0">
+                                            <td class="px-5 py-4 text-gray-400 text-sm font-medium">{{ $i + 1 }}</td>
+                                            <td class="px-5 py-4">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="h-8 w-8 rounded-full bg-[#007cc3] text-white font-bold flex items-center justify-center text-xs flex-shrink-0">{{ strtoupper(substr($student->name,0,1)) }}</div>
+                                                    <span class="font-semibold text-gray-800 text-sm">{{ $student->name }}</span>
+                                                </div>
+                                            </td>
+                                            @foreach(['hadir','ijin','sakit','alpa'] as $st)
+                                            <td class="px-5 py-4 text-center">
+                                                <input type="radio" name="attendance[{{ $student->id }}]" value="{{ $st }}" {{ $currentStatus === $st ? 'checked' : '' }}
+                                                    class="w-4 h-4 accent-{{ $st === 'hadir' ? 'green' : ($st === 'ijin' ? 'yellow' : ($st === 'sakit' ? 'blue' : 'red')) }}-500 cursor-pointer">
+                                            </td>
+                                            @endforeach
+                                            <td class="px-5 py-4 text-center">
+                                                <div class="flex items-center justify-center gap-2">
+                                                    <div class="w-20 bg-gray-100 rounded-full h-2">
+                                                        <div class="h-2 rounded-full {{ $pct >= 75 ? 'bg-green-500' : 'bg-red-500' }}" style="width: {{ $pct }}%"></div>
+                                                    </div>
+                                                    <span class="text-xs font-bold {{ $pct >= 75 ? 'text-green-600' : 'text-red-600' }} w-8">{{ $pct }}%</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        @empty
+                                        <tr><td colspan="7" class="py-8 text-center text-gray-400">Belum ada siswa terdaftar.</td></tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="px-5 py-4 bg-gray-50 border-t border-gray-100 text-right">
+                                <button type="submit" class="bg-[#007cc3] text-white font-bold py-2.5 px-6 rounded-xl text-sm hover:bg-blue-700 transition">Simpan Presensi</button>
+                            </div>
+                        </form>
+                    </div>
+                    @empty
+                    <div class="bg-white rounded-2xl border border-dashed border-gray-200 p-12 text-center">
+                        <div class="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-[#007cc3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                        </div>
+                        <p class="font-semibold text-gray-700">Belum ada data pertemuan</p>
+                        <p class="text-sm text-gray-400 mt-1">Klik "Tambah Pertemuan" untuk mulai mengisi logbook.</p>
+                    </div>
+                    @endforelse
+                </div>
+                @endif
 
                 <div class="space-y-6 hidden" id="tab-tugas">
                     <h3 class="text-xl font-bold text-gray-900 mb-4">Daftar Evaluasi Pembelajaran</h3>
@@ -234,6 +401,77 @@
                         </div>
                     </div>
 
+                </div>
+
+                {{-- ============================================ --}}
+                {{-- TAB TUGAS ESAI --}}
+                {{-- ============================================ --}}
+                <div class="space-y-5 hidden" id="tab-esai">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-bold text-gray-900">Tugas Esai</h3>
+                        @if(auth()->user()->role->name === 'teacher' && $classroom->teacher_id == auth()->id())
+                        <button onclick="document.getElementById('createEssayModal').classList.remove('hidden')" class="bg-[#007cc3] text-white font-bold py-2 px-4 rounded-xl shadow-sm hover:bg-blue-700 transition flex items-center text-sm">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            Buat Tugas Esai
+                        </button>
+                        @endif
+                    </div>
+
+                    @forelse($essayAssignments as $essay)
+                    @php
+                        $user = auth()->user();
+                        $myEssaySub = $essay->submissions->firstWhere('student_id', $user->id);
+                        $submittedCount = $essay->submissions->whereIn('status',['submitted','graded'])->count();
+                        $gradedCount    = $essay->submissions->where('status','graded')->count();
+                    @endphp
+                    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                        <div class="px-6 py-5 flex items-center justify-between bg-blue-50/60 border-b border-blue-100">
+                            <div class="flex items-center gap-4">
+                                <div class="bg-[#007cc3] text-white rounded-xl p-2.5">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900 text-base">{{ $essay->title }}</h4>
+                                    <p class="text-sm text-gray-500 mt-0.5">
+                                        @if($essay->deadline_at)
+                                        Tenggat: {{ \Carbon\Carbon::parse($essay->deadline_at)->isoFormat('D MMM YYYY, HH:mm') }}
+                                        @else Tanpa batas waktu @endif
+                                        &nbsp;·&nbsp; Nilai maks: {{ $essay->max_score }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                @if(auth()->user()->role->name === 'teacher')
+                                <span class="text-xs font-semibold bg-blue-100 text-[#007cc3] px-3 py-1 rounded-full">{{ $submittedCount }} dikumpul · {{ $gradedCount }} dinilai</span>
+                                @else
+                                @if($myEssaySub)
+                                    @if($myEssaySub->status === 'graded')
+                                    <span class="text-xs font-bold bg-green-100 text-green-700 px-3 py-1 rounded-full">Sudah Dinilai: {{ $myEssaySub->score }}</span>
+                                    @else
+                                    <span class="text-xs font-bold bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full">Dikumpulkan</span>
+                                    @endif
+                                @else
+                                <span class="text-xs font-bold bg-gray-100 text-gray-500 px-3 py-1 rounded-full">Belum Dikerjakan</span>
+                                @endif
+                                @endif
+                                <a href="{{ route('essay.show', $essay->id) }}" class="bg-[#007cc3] text-white font-bold py-1.5 px-4 rounded-xl text-xs hover:bg-blue-700 transition">
+                                    {{ auth()->user()->role->name === 'teacher' ? 'Kelola' : 'Kerjakan' }}
+                                </a>
+                            </div>
+                        </div>
+                        @if($essay->description)
+                        <div class="px-6 py-4 text-sm text-gray-600 leading-relaxed">{{ $essay->description }}</div>
+                        @endif
+                    </div>
+                    @empty
+                    <div class="bg-white rounded-2xl border border-dashed border-gray-200 p-12 text-center">
+                        <div class="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-[#007cc3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                        </div>
+                        <p class="font-semibold text-gray-700">Belum ada tugas esai</p>
+                        <p class="text-sm text-gray-400 mt-1">Guru belum membuat tugas esai untuk kelas ini.</p>
+                    </div>
+                    @endforelse
                 </div>
             </div>
 
@@ -508,6 +746,124 @@
         </div>
     </div>
 
+    @if(auth()->user()->role->name === 'teacher' && $classroom->teacher_id == auth()->id())
+    {{-- Modal: Tambah Logbook Pertemuan --}}
+    <div id="addLogbookModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-gray-900/50 backdrop-blur-sm" onclick="document.getElementById('addLogbookModal').classList.add('hidden')"></div>
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-lg">
+                <form action="{{ route('classrooms.attendance.store', $classroom->id) }}" method="POST">
+                    @csrf
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-1">Tambah Pertemuan</h3>
+                        <p class="text-sm text-gray-500 mb-5">Catat logbook pertemuan dan langsung isi presensi siswa.</p>
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Pertemuan</label>
+                                    <input type="date" name="meeting_at" required value="{{ date('Y-m-d') }}" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-[#007cc3] outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Judul Pertemuan</label>
+                                    <input type="text" name="meeting_title" required class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-[#007cc3] outline-none" placeholder="Contoh: Pertemuan 1">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Jam Masuk (Mulai)</label>
+                                    <input type="time" name="start_time" required value="08:00" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-[#007cc3] outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Jam Keluar (Selesai)</label>
+                                    <input type="time" name="end_time" required value="10:00" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-[#007cc3] outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Materi yang Dibahas</label>
+                                <textarea name="material" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-[#007cc3] outline-none" placeholder="Contoh: Bab 1 - Pengantar Algoritma"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Presensi Siswa</label>
+                                <div class="rounded-xl border border-gray-200 overflow-hidden">
+                                    <table class="w-full text-sm">
+                                        <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                                            <tr>
+                                                <th class="px-3 py-2 text-left">Nama Siswa</th>
+                                                <th class="px-3 py-2 text-center">Hadir</th>
+                                                <th class="px-3 py-2 text-center">Ijin</th>
+                                                <th class="px-3 py-2 text-center">Sakit</th>
+                                                <th class="px-3 py-2 text-center">Alpa</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-50">
+                                            @forelse($classroom->students as $student)
+                                            <tr>
+                                                <td class="px-3 py-2 font-medium text-gray-800">{{ $student->name }}</td>
+                                                @foreach(['hadir','ijin','sakit','alpa'] as $st)
+                                                <td class="px-3 py-2 text-center">
+                                                    <input type="radio" name="attendance[{{ $student->id }}]" value="{{ $st }}" {{ $st === 'hadir' ? 'checked' : '' }} class="w-4 h-4">
+                                                </td>
+                                                @endforeach
+                                            </tr>
+                                            @empty
+                                            <tr><td colspan="5" class="py-4 text-center text-gray-400 text-xs">Belum ada siswa terdaftar.</td></tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-6 py-3 flex justify-end gap-3 border-t border-gray-100 rounded-b-2xl">
+                        <button type="button" onclick="document.getElementById('addLogbookModal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-100 transition">Batal</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-[#007cc3] text-white text-sm font-bold hover:bg-blue-700 transition">Simpan Pertemuan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {{-- Modal: Buat Tugas Esai --}}
+    <div id="createEssayModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-gray-900/50 backdrop-blur-sm" onclick="document.getElementById('createEssayModal').classList.add('hidden')"></div>
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-lg">
+                <form action="{{ route('classrooms.essays.store', $classroom->id) }}" method="POST">
+                    @csrf
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-1">Buat Tugas Esai</h3>
+                        <p class="text-sm text-gray-500 mb-5">Buat tugas esai baru. Soal bisa ditambahkan setelah tugas dibuat.</p>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Judul Tugas</label>
+                                <input type="text" name="title" required class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-[#007cc3] outline-none" placeholder="Contoh: Esai UTS - Bab 1 & 2">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi / Instruksi</label>
+                                <textarea name="description" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-[#007cc3] outline-none" placeholder="Tuliskan petunjuk pengerjaan..."></textarea>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Batas Waktu</label>
+                                    <input type="datetime-local" name="deadline_at" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-[#007cc3] outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Nilai Maksimal</label>
+                                    <input type="number" name="max_score" value="100" min="1" required class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-[#007cc3] outline-none">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-6 py-3 flex justify-end gap-3 border-t border-gray-100 rounded-b-2xl">
+                        <button type="button" onclick="document.getElementById('createEssayModal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-100 transition">Batal</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-[#007cc3] text-white text-sm font-bold hover:bg-blue-700 transition">Simpan Tugas</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    @endif
+
     <script>
         // Simple drag and drop script
         const dropZone = document.getElementById('drop-zone');
@@ -552,18 +908,18 @@
         }
 
         // Tab Switching Logic
+        const allTabs = ['materi', 'presensi', 'tugas', 'esai'];
         function switchTab(tabName) {
-            // Reset tabs
-            document.getElementById('btn-materi').className = 'pb-4 font-medium text-gray-500 hover:text-gray-700 transition';
-            document.getElementById('btn-tugas').className = 'pb-4 font-medium text-gray-500 hover:text-gray-700 transition';
-            
-            // Hide all contents
-            document.getElementById('tab-materi').classList.add('hidden');
-            document.getElementById('tab-tugas').classList.add('hidden');
-            
-            // Activate selected tab
-            document.getElementById('btn-' + tabName).className = 'pb-4 font-bold text-[#007cc3] border-b-2 border-[#007cc3]';
-            document.getElementById('tab-' + tabName).classList.remove('hidden');
+            allTabs.forEach(t => {
+                const btn = document.getElementById('btn-' + t);
+                const tab = document.getElementById('tab-' + t);
+                if (btn) btn.className = 'pb-4 px-2 font-medium text-gray-500 hover:text-gray-700 transition whitespace-nowrap';
+                if (tab) tab.classList.add('hidden');
+            });
+            const activeBtn = document.getElementById('btn-' + tabName);
+            const activeTab = document.getElementById('tab-' + tabName);
+            if (activeBtn) activeBtn.className = 'pb-4 px-2 font-bold text-[#007cc3] border-b-2 border-[#007cc3] whitespace-nowrap';
+            if (activeTab) activeTab.classList.remove('hidden');
         }
 
         // Small Floating Text Notification
